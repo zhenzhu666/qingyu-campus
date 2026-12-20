@@ -1,0 +1,223 @@
+.access {
+  display: grid;
+  grid-template-columns: 53% 47%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: white;
+}
+.scene {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(160deg, #e6fcf6, #afeedf 65%);
+  padding: clamp(32px, 4vw, 76px) 0 0 clamp(40px, 5vw, 100px);
+  display: flex;
+  flex-direction: column;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  font-size: 22px;
+  color: #0c483c;
+}
+.slogan {
+  font-weight: 800;
+  font-size: clamp(44px, 4.5vw, 88px);
+  line-height: 1.28;
+  letter-spacing: 0.015em;
+  color: #094c42;
+  margin-top: clamp(46px, 9vh, 140px);
+  padding-bottom: 36vh;
+}
+.slogan span {
+  color: #179673;
+}
+.campus {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 72%;
+  object-fit: cover;
+  object-position: 78% center;
+  mask-image: linear-gradient(to bottom, transparent, #000 33%);
+  z-index: -1;
+}
+.access-body {
+  display: grid;
+  place-items: center;
+  padding: 56px 38px;
+}
+.auth-form {
+  width: min(100%, 390px);
+}
+.auth-form h1 {
+  font-size: 34px;
+  line-height: 1.45;
+  margin-bottom: 8px;
+  letter-spacing: 0.03em;
+}
+.auth-form > p {
+  font-size: 15px;
+  margin-bottom: 36px;
+}
+.field-title {
+  margin: 22px 0 8px;
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+.field {
+  border: 1px solid #d5e1de;
+  border-radius: 11px;
+  height: 52px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #78948b;
+}
+.field:focus-within {
+  box-shadow: 0 0 0 3px #14825b15;
+  border-color: #08775e;
+  color: #08775e;
+}
+.field input {
+  background: transparent;
+  border: 0;
+  outline: 0;
+  color: #1d3931;
+  font-size: 15px;
+  min-width: 0;
+  flex: 1;
+}
+.field input::placeholder {
+  color: #94a69f;
+}
+.eye,
+.logout {
+  border: 0;
+  background: none;
+  color: inherit;
+  display: flex;
+  align-items: center;
+  padding: 6px;
+}
+.eye:hover,
+.logout:hover {
+  color: #08775e;
+}
+.primary {
+  background: #07785e;
+  color: white;
+  border: 0;
+  padding: 12px 22px;
+  font-weight: 600;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: background-color 0.15s;
+  white-space: nowrap;
+}
+.primary:hover {
+  background: #055f4b;
+}
+.primary:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.submit {
+  width: 100%;
+  height: 52px;
+  margin: 32px 0 24px;
+  font-size: 16px;
+}
+.switch {
+  text-align: center;
+  color: #687c74;
+  font-size: 14px;
+}
+.switch a {
+  color: #08775e;
+  font-weight: 600;
+  margin-left: 6px;
+}
+.role-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.role-options label {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  padding: 12px;
+  border: 1px solid #d5e1de;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.role-options input {
+  position: absolute;
+  inset: 0;
+  appearance: none;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+  border-radius: 10px;
+}
+.role-options .selected {
+  background: #ecf8f2;
+  border-color: #08775e;
+  color: #08775e;
+  font-weight: 600;
+}
+.warning {
+  color: #b64528;
+  font-size: 14px;
+  margin-top: 14px;
+}
+@media (max-width: 780px) {
+  .access {
+    display: block;
+  }
+  .scene {
+    padding: 24px 6%;
+    height: 165px;
+  }
+  .brand {
+    font-size: 19px;
+  }
+  .brand img {
+    width: 34px;
+    height: 34px;
+  }
+  .slogan {
+    font-size: clamp(20px, 6vw, 24px);
+    margin: 18px 0;
+    padding: 0;
+  }
+  .campus {
+    width: 65%;
+    mask-image: linear-gradient(to right, transparent, black 28%);
+    left: auto;
+    right: 0;
+    height: 100%;
+  }
+  .access-body {
+    padding: 36px 6%;
+  }
+  .auth-form h1 {
+    font-size: 27px;
+  }
+  .auth-form > p {
+    margin-bottom: 23px;
+  }
+}

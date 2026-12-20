@@ -1,0 +1,192 @@
+syntax = "proto3";
+package portal.v1;
+option go_package = "jobportal/api/v1;portalv1";
+
+service Portal {
+  rpc Check(CheckRequest) returns (CheckResponse);
+}
+message CheckRequest {}
+message CheckResponse { string status = 1; }
+
+message Job {
+  uint64 id = 1;
+  string title = 2;
+  string city = 3;
+  string description = 4;
+  string requirements = 5;
+  string status = 6;
+  string created_at = 7;
+  string updated_at = 8;
+  bool applied = 9;
+  int64 application_count = 10;
+}
+message ListRequest {
+  int32 page = 1;
+  int32 page_size = 2;
+  string q = 3;
+  string city = 4;
+  string category = 5;
+  string status = 6;
+  string sort = 7;
+}
+message JobList {
+  repeated Job items = 1;
+  int64 total = 2;
+  repeated string cities = 3;
+  int64 job_count = 4;
+  int64 open_count = 5;
+  int64 received = 6;
+  int64 pending = 7;
+}
+service Jobs {
+  rpc ListOpenJobs(ListRequest) returns (JobList);
+  rpc GetOpenJob(JobID) returns (Job);
+  rpc ListMyJobs(ListRequest) returns (JobList);
+  rpc CreateJob(CreateJobRequest) returns (Job);
+  rpc UpdateJob(UpdateJobRequest) returns (Job);
+  rpc DeleteJob(JobID) returns (Empty);
+}
+message Empty {}
+message JobID { uint64 id = 1; }
+message CreateJobRequest {
+  string title = 1;
+  string city = 2;
+  string description = 3;
+  string requirements = 4;
+}
+message UpdateJobRequest {
+  uint64 id = 1;
+  optional string title = 2;
+  optional string city = 3;
+  optional string description = 4;
+  optional string requirements = 5;
+  optional string status = 6;
+}
+service Auth {
+  rpc Register(RegisterRequest) returns (Session);
+  rpc Login(LoginRequest) returns (Session);
+}
+message RegisterRequest {
+  string email = 1;
+  string password = 2;
+  string role = 3;
+}
+message LoginRequest {
+  string email = 1;
+  string password = 2;
+}
+message Session {
+  uint64 id = 1;
+  string email = 2;
+  string role = 3;
+  string token = 4;
+}
+
+service Resumes {
+  rpc UploadResume(stream UploadChunk) returns (DraftReply);
+  rpc GetResume(Empty) returns (DraftReply);
+  rpc SaveDraft(DraftInput) returns (DraftReply);
+  rpc ConfirmResume(Revision) returns (DraftReply);
+  rpc DownloadResume(FileRequest) returns (stream FileChunk);
+}
+message FileMeta {
+  string filename = 1;
+  string format = 2;
+  uint64 revision = 3;
+}
+message UploadChunk {
+  FileMeta meta = 1;
+  bytes data = 2;
+}
+message ResumeFields {
+  string name = 1;
+  string phone = 2;
+  string email = 3;
+  string school = 4;
+  string major = 5;
+  string education = 6;
+  string skills = 7;
+  string projects = 8;
+}
+message ResumeVersion {
+  ResumeFields fields = 1;
+  string filename = 2;
+  string updated_at = 3;
+  repeated string warnings = 4;
+}
+message DraftReply {
+  uint64 revision = 1;
+  ResumeVersion draft = 2;
+  ResumeVersion confirmed = 3;
+}
+message DraftInput {
+  uint64 revision = 1;
+  ResumeFields fields = 2;
+}
+message Revision { uint64 revision = 1; }
+message FileRequest { string version = 1; uint64 revision = 2; }
+message FileChunk { bytes data = 1; string format = 2; uint32 total_bytes = 3; }
+
+service Applications {
+  rpc Apply(ApplyRequest) returns (ApplicationID);
+  rpc ListMyApplications(ListRequest) returns (ApplicationList);
+  rpc GetMyApplication(ApplicationID) returns (ApplicationDetail);
+  rpc ListApplications(ApplicationsRequest) returns (ApplicationList);
+  rpc GetApplication(ApplicationRef) returns (ApplicationDetail);
+  rpc DownloadApplication(ApplicationRef) returns (stream FileChunk);
+}
+message ApplyRequest { uint64 job_id = 1; optional uint64 revision = 2; }
+message ApplicationID { uint64 id = 1; }
+message ApplicationRef { uint64 job_id = 1; uint64 id = 2; }
+message ApplicationsRequest { uint64 job_id = 1; ListRequest paging = 2; bool all_jobs = 3; }
+message ApplicationSummary {
+  uint64 id = 1;
+  uint64 job_id = 2;
+  string title = 3;
+  string city = 4;
+  string name = 5;
+  string school = 6;
+  string major = 7;
+  string filename = 8;
+  string status = 9;
+  string created_at = 10;
+}
+message ApplicationList {
+  repeated ApplicationSummary items = 1;
+  int64 total = 2;
+  string job_title = 3;
+  int64 viewed = 4;
+}
+message ApplicationDetail {
+  uint64 id = 1;
+  Job job = 2;
+  ResumeVersion resume = 3;
+  string status = 4;
+  string created_at = 5;
+}
+
+service Analyses {
+  rpc Analyze(ApplicationRef) returns (stream AnalysisEvent);
+  rpc GetAnalysis(ApplicationRef) returns (AnalysisStatus);
+}
+message MatchResult {
+  int32 score = 1;
+  repeated string highlights = 2;
+  repeated string gaps = 3;
+  repeated string questions = 4;
+}
+message AnalysisStatus {
+  string state = 1;
+  MatchResult result = 2;
+  string error_code = 3;
+  string model = 4;
+  string prompt_version = 5;
+  int32 elapsed_ms = 6;
+  int32 input_tokens = 7;
+  int32 output_tokens = 8;
+}
+message AnalysisEvent {
+  string kind = 1;
+  string stage = 2;
+  AnalysisStatus analysis = 3;
+}

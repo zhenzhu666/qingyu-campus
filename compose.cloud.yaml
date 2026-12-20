@@ -1,0 +1,27 @@
+# Only for a new, isolated cloud test project. The default compose.yaml stays entirely local.
+name: qingyu-${W7_CLOUD:?choose obs or aliyun}
+services:
+  db:
+    ports: !override ["127.0.0.1:${W7_CLOUD_SQL_PORT:-13308}:3306"]
+  objects:
+    profiles: [local-only]
+  logic:
+    depends_on: !override
+      db: {condition: service_healthy}
+    secrets: !override [mysql-app, jwt]
+    environment:
+      STORAGE_DRIVER: ${W7_CLOUD:?choose obs or aliyun}
+    env_file:
+      - path: ./.secrets/${W7_CLOUD}.env
+        format: raw
+  frontend:
+    ports: !override ["127.0.0.1:${W7_CLOUD_PORT:-18082}:80"]
+secrets:
+  jwt:
+    file: ./.secrets/${W7_CLOUD}/jwt
+  mysql-app:
+    file: ./.secrets/${W7_CLOUD}/mysql-app
+  mysql-root:
+    file: ./.secrets/${W7_CLOUD}/mysql-root
+  mysql-client.cnf:
+    file: ./.secrets/${W7_CLOUD}/mysql-client.cnf

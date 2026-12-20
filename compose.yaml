@@ -1,0 +1,115 @@
+name: qingyu-campus
+services:
+  db:
+    image: mysql:8.4
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        install -m 400 /run/secrets/mysql-client.cnf /dev/shm/mysql-client.cnf
+        exec docker-entrypoint.sh mysqld
+    environment:
+      MYSQL_DATABASE: ${W7_DB:-jobportal}
+      MYSQL_USER: portal
+      MYSQL_PASSWORD_FILE: /run/secrets/mysql-app
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/mysql-root
+      MYSQL_ROOT_HOST: localhost
+    ports: ["127.0.0.1:${W7_SQL_PORT:-13306}:3306"]
+    secrets: [mysql-root, mysql-client.cnf, mysql-app]
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./migrations:/work/migrations:ro
+      - ./scripts:/work/scripts:ro
+      - ./migrations/001_init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
+      - ./scripts/seed.sql:/docker-entrypoint-initdb.d/002_seed.sql:ro
+    healthcheck:
+      # The entrypoint's temporary socket-only server must never satisfy readiness.
+      test: ["CMD-SHELL","mysql --defaults-extra-file=/dev/shm/mysql-client.cnf -D $$MYSQL_DATABASE -Nse 'SELECT id FROM jobs LIMIT 0; SELECT @@GLOBAL.skip_networking' | grep -qx 0"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+  objects:
+    image: rustfs/rustfs:1.0.7
+    environment:
+      RUSTFS_ACCESS_KEY_FILE: /run/secrets/store-id
+      RUSTFS_SECRET_KEY_FILE: /run/secrets/store-key
+      RUSTFS_CONSOLE_ENABLE: "false"
+    secrets: [store-id, store-key]
+    ports: ["127.0.0.1:${W7_OBJECT_PORT:-19000}:9000"]
+    volumes: [resume-objects:/data]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health/ready"]
+      interval: 5s
+      retries: 20
+      timeout: 3s
+  logic:
+    networks: [default, rpc]
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "50051"]
+      interval: 5s
+      start_interval: 1s
+      start_period: 8s
+      timeout: 3s
+      retries: 12
+    image: qingyu-campus/logic-service
+    build:
+      context: .
+      dockerfile: logic-service/Dockerfile
+    environment:
+      DB_ADDR: db:3306
+      DB_NAME: ${W7_DB:-jobportal}
+      LOGIC_ADDR: :50051
+      SECRET_DIR: /run/secrets
+      S3_ADDR: objects:9000
+      STORAGE_DRIVER: s3
+      AI_MODE: ${W7_AI_MODE:-off}
+    secrets: [mysql-app, jwt, store-id, store-key]
+    depends_on:
+      objects: {condition: service_healthy}
+      db: {condition: service_healthy}
+  web:
+    networks: [http, rpc]
+    image: qingyu-campus/web
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    environment:
+      LOGIC_ADDR: logic:50051
+      WEB_ADDR: :8080
+      SECRET_DIR: /run/secrets
+    secrets: [jwt]
+    depends_on:
+      logic: {condition: service_healthy}
+  frontend:
+    networks: [http]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 10s
+      start_interval: 1s
+      start_period: 15s
+      timeout: 3s
+      retries: 8
+    image: qingyu-campus/frontend
+    build: ./frontend
+    depends_on: [web]
+    ports: ["127.0.0.1:${W7_PORT:-18080}:80"]
+networks:
+  http: {}
+  rpc:
+    internal: true
+secrets:
+  store-id:
+    file: ${W7_SECRET_DIR:-./.secrets/dev}/store-id
+  store-key:
+    file: ${W7_SECRET_DIR:-./.secrets/dev}/store-key
+  mysql-root:
+    file: ${W7_SECRET_DIR:-./.secrets/dev}/mysql-root
+  mysql-client.cnf:
+    file: ${W7_SECRET_DIR:-./.secrets/dev}/mysql-client.cnf
+  mysql-app:
+    file: ${W7_SECRET_DIR:-./.secrets/dev}/mysql-app
+  jwt:
+    file: ${W7_SECRET_DIR:-./.secrets/dev}/jwt
+volumes:
+  resume-objects:
+  mysql-data:

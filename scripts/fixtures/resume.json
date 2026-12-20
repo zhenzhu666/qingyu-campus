@@ -1,0 +1,10 @@
+{
+  "name": "林小禾",
+  "phone": "00000000000",
+  "email": "lin.xiaohe@example.org",
+  "school": "星湖示范大学",
+  "major": "数据科学与大数据技术",
+  "education": "",
+  "skills": "",
+  "projects": "校园自习室预约系统\n使用 Go 和 MySQL 开发预约接口，通过数据库事务避免座位冲突。"
+}

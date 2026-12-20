@@ -1,0 +1,10 @@
+{
+  "name": "苏青",
+  "phone": "00000000001",
+  "email": "su.qing@example.org",
+  "school": "海桥示范大学",
+  "major": "软件工程",
+  "education": "2024–2028 本科",
+  "skills": "Python、SQL、Vue 3",
+  "projects": "校内活动看板\n负责清洗报名记录，按院系汇总参与人数。"
+}

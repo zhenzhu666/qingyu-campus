@@ -1,0 +1,10 @@
+# Opt in explicitly. Only the Logic service receives the local file.
+services:
+  logic:
+    environment:
+      AI_MODE: deepseek
+    secrets:
+      - deepseek-key
+secrets:
+  deepseek-key:
+    file: ./.secrets/deepseek-key
